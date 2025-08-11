@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background-color: #fcf3e7;
+    }
+
+    #display {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      background-color: #082544;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      width: 200px;
+      text-align: center;
+    }
+
+    li {
+      background: white;
+      padding: 8px;
+      margin: 4px 0;
+      border-radius: 4px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="display">00:00:00</div>
+  <div>
+    <button id="startStopBtn">Start</button>
+    <button id="resetBtn">Reset</button>
+    <button id="lapBtn">Lap</button>
+  </div>
+  <ul id="laps"></ul>
+
+  <script>
+    let timer;
+    let elapsedTime = 0;
+    let running = false;
+
+    const display = document.getElementById('display');
+    const startStopBtn = document.getElementById('startStopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const laps = document.getElementById('laps');
+
+    function updateDisplay() {
+      let seconds = Math.floor((elapsedTime / 1000) % 60);
+      let minutes = Math.floor((elapsedTime / (1000 * 60)) % 60);
+      let hours = Math.floor((elapsedTime / (1000 * 60 * 60)) % 24);
+
+      display.textContent =
+        `${String(hours).padStart(2, '0')}:` +
+        `${String(minutes).padStart(2, '0')}:` +
+        `${String(seconds).padStart(2, '0')}`;
+    }
+
+    function startStop() {
+      if (!running) {
+        let startTime = Date.now() - elapsedTime;
+        timer = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          updateDisplay();
+        }, 100);
+        startStopBtn.textContent = 'Pause';
+        running = true;
+      } else {
+        clearInterval(timer);
+        startStopBtn.textContent = 'Start';
+        running = false;
+      }
+    }
+
+    function reset() {
+      clearInterval(timer);
+      elapsedTime = 0;
+      running = false;
+      updateDisplay();
+      startStopBtn.textContent = 'Start';
+      laps.innerHTML = '';
+    }
+
+    function recordLap() {
+      if (running) {
+        const li = document.createElement('li');
+        li.textContent = display.textContent;
+        laps.appendChild(li);
+      }
+    }
+
+    startStopBtn.addEventListener('click', startStop);
+    resetBtn.addEventListener('click', reset);
+    lapBtn.addEventListener('click', recordLap);
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
